@@ -318,17 +318,11 @@ h2,.hero.sub h1{font-family:'Display',var(--sans);font-weight:800;letter-spacing
 h2{line-height:1.16;padding-bottom:.08em;width:fit-content;max-width:100%;background:linear-gradient(100deg,#241a5e 0%,#6b2377 45%,#a63268 72%,#94600f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .center h2,.head.center h2,#pricing h2{margin-inline:auto}
 .dark h2{background-image:linear-gradient(100deg,#fff3c9 0%,#f2c766 32%,#ff9a8b 66%,#d5a6ff 100%)}
-.hero-title{font-family:'Display',var(--sans);font-weight:800;font-size:clamp(2.3rem,4.5vw,3.85rem);line-height:1.1;letter-spacing:-.035em;margin-bottom:1.3rem}
-.hero-title span{display:block;padding-bottom:.08em;-webkit-background-clip:text;background-clip:text;color:transparent;background-size:220% 100%}
-.hero-title span:first-child{background-image:linear-gradient(100deg,#fff 0%,#fff 45%,#d9ccff 70%,#fff 100%)}
-.hero-title span:last-child{background-image:linear-gradient(100deg,#ffe9a3 0%,#ffbd4a 28%,#ff7e79 55%,#e879f9 78%,#ffe9a3 100%);animation:shine 7s ease-in-out infinite alternate}
 @keyframes shine{from{background-position:0 0}to{background-position:100% 0}}
 .hero.sub h1.foil-line{font-size:clamp(2.2rem,4.6vw,3.7rem);animation:none;background-image:linear-gradient(100deg,#fff 0%,#ffe9a3 35%,#ff9a8b 68%,#e0a6ff 100%);background-size:100% 100%}
-@media(max-width:560px){.hero-title{font-size:clamp(2.1rem,10vw,2.6rem)}}
 .row-head h3,.sub-h{font-family:'Display',var(--sans);font-weight:800;letter-spacing:-.02em;color:#2d1c5e}
 
 /* sales copy emphasis */
-.hero-title{font-size:clamp(2.2rem,4.4vw,3.7rem)}
 .lead strong{display:inline;color:#fff;font-weight:700}
 .head p strong,.band strong,.services article strong,.about strong,.why strong{font-weight:700;color:#241a4d}
 .why strong{color:#ffe3a0}
@@ -365,3 +359,31 @@ h2{line-height:1.16;padding-bottom:.08em;width:fit-content;max-width:100%;backgr
 @media(max-width:560px){.review-links .btn,.share .btn{width:100%;text-align:center}.share{padding:1.4rem}}
 .reviews .head p{color:#d5cfe9}
 .reviews .head p strong{color:#fff}
+
+/* header photo */
+.mark{width:46px;height:46px;border-radius:50%;display:block;object-fit:cover;flex:none;padding:2px;background:var(--foil)}
+
+/* large animated headline */
+.hero-title{grid-column:1/-1;font-family:'Display',var(--sans);font-weight:800;font-size:clamp(2.75rem,7.6vw,6.8rem);line-height:1.04;letter-spacing:-.042em;margin:0 0 .6rem;perspective:900px}
+.hero-title .line{display:block}
+.hero-title .w{display:inline-block;padding:0 .02em .1em;margin-bottom:-.05em;-webkit-background-clip:text;background-clip:text;color:transparent;background-size:300% 100%;transform-origin:50% 100%;
+  animation:word-in .9s cubic-bezier(.2,.8,.2,1) calc(.15s + var(--i)*.13s) both,word-flow 5s linear calc(var(--i)*-.45s) infinite,word-hop 6s ease-in-out calc(2.4s + var(--i)*.12s) infinite}
+.hero-title .line:first-child .w{background-image:linear-gradient(100deg,#fff 0%,#fff 38%,#bda6ff 50%,#fff 62%,#fff 100%)}
+.hero-title .line+.line .w{background-image:linear-gradient(100deg,#ffd35a 0%,#fff3b8 17%,#ffbd4a 33%,#ff7e79 50%,#e879f9 67%,#ff8f6b 83%,#ffd35a 100%)}
+@keyframes word-in{from{opacity:0;transform:translateY(.7em) rotateX(-75deg);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes word-flow{from{background-position:150% 0}to{background-position:0 0}}
+@keyframes word-hop{0%,16%,100%{translate:0 0}8%{translate:0 -.085em}}
+
+/* WhatsApp button: glow, light rings and a passing shine */
+.wa-float{width:60px;height:60px;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 160% 0/300% 100% no-repeat,#1fb457;animation:wa-glow 2s ease-in-out infinite,wa-shine 3.2s ease-in-out infinite}
+.wa-float svg{width:32px;height:32px;position:relative;animation:wa-ring 4s ease-in-out infinite}
+.wa-float::before,.wa-float::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #4dff98;box-shadow:0 0 14px #35f083;opacity:0;pointer-events:none;animation:wa-wave 2s ease-out infinite}
+.wa-float::after{animation-delay:1s}
+@keyframes wa-glow{0%,100%{box-shadow:0 0 10px 2px rgba(53,240,131,.55),0 12px 28px rgba(10,80,40,.45)}50%{box-shadow:0 0 30px 9px rgba(53,240,131,.85),0 12px 28px rgba(10,80,40,.45)}}
+@keyframes wa-wave{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.75);opacity:0}}
+@keyframes wa-shine{0%,35%{background-position:160% 0}85%,100%{background-position:-60% 0}}
+@keyframes wa-ring{0%,70%,100%{rotate:0deg}74%,82%{rotate:-14deg}78%,86%{rotate:14deg}90%{rotate:0deg}}
+@media(prefers-reduced-motion:reduce){.wa-float{box-shadow:0 0 18px 5px rgba(53,240,131,.65)}}
+.hero-grid>.hero-copy,.hero-grid>.fan{align-self:start}
+.hero:not(.sub) .hero-copy{padding-top:1.1rem}
+@media(min-width:561px) and (max-width:1020px){.hero-title{font-size:9.2vw}}
