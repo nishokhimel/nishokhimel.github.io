@@ -23,17 +23,88 @@
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // portfolio filter
+  // portfolio rows: one cover steps to the left every 2.5 seconds, the middle one is raised
+  var STEP_MS = 2500, userPaused = calm, motion = $('#motionBtn');
+  var rows = $$('.row').map(function (el, index) {
+    var track = $('.track', el), all = $$('.work', track), filter = 'all';
+    var busy = false, hover = false, seen = false, startX = null, swiped = false;
+    function shown() { return parseInt(getComputedStyle(el).getPropertyValue('--shown'), 10) || 5; }
+    function raise(shift) {
+      var mid = Math.floor(shown() / 2) + (shift || 0);
+      Array.prototype.forEach.call(track.children, function (c, i) { c.classList.toggle('up', i === mid); });
+    }
+    function fill() {
+      var list = all.filter(function (w) { return filter !== 'all' || w.dataset.all === '1'; });
+      track.innerHTML = '';
+      list.forEach(function (w) { track.appendChild(w); });
+      // enough copies that no gap ever shows at the right edge
+      while (track.children.length < shown() + 2) list.forEach(function (w) {
+        var c = w.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $('button', c).tabIndex = -1; track.appendChild(c);
+      });
+      track.style.transition = 'none'; track.style.transform = ''; busy = false; raise();
+    }
+    function distance() { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
+    function slide(dir) {
+      if (busy) return;
+      busy = true;
+      var d = distance(), time = calm ? 0 : 700;
+      if (dir < 0) {
+        track.style.transition = 'none';
+        track.insertBefore(track.lastElementChild, track.firstElementChild);
+        track.style.transform = 'translateX(' + -d + 'px)';
+        raise(1); track.offsetWidth;
+      }
+      track.style.transition = 'transform ' + time + 'ms cubic-bezier(.65,0,.25,1)';
+      track.style.transform = 'translateX(' + (dir > 0 ? -d : 0) + 'px)';
+      raise(dir > 0 ? 1 : 0);
+      setTimeout(function () {
+        el.classList.add('settle');
+        track.style.transition = 'none';
+        if (dir > 0) track.appendChild(track.firstElementChild);
+        track.style.transform = ''; raise(); track.offsetWidth;
+        el.classList.remove('settle'); busy = false;
+      }, time + 20);
+    }
+    $('.next', el).addEventListener('click', function () { slide(1); });
+    $('.prev', el).addEventListener('click', function () { slide(-1); });
+    var view = $('.viewport', el);
+    view.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+    view.addEventListener('pointerleave', function () { hover = false; });
+    view.addEventListener('pointerdown', function (e) { startX = e.clientX; swiped = false; });
+    view.addEventListener('pointerup', function (e) {
+      if (startX !== null && Math.abs(e.clientX - startX) > 40) { swiped = true; slide(e.clientX < startX ? 1 : -1); }
+      startX = null;
+    });
+    view.addEventListener('pointercancel', function () { startX = null; });
+    view.addEventListener('click', function (e) { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
+    view.addEventListener('scroll', function () { view.scrollLeft = 0; });
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .35 }).observe(view);
+    fill();
+    // rows start slightly apart so they move one after another
+    setTimeout(function () {
+      setInterval(function () {
+        var focused = el.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+        if (!userPaused && seen && !hover && !focused && !document.hidden && !$('#lightbox').open) slide(1);
+      }, STEP_MS);
+    }, index * 450);
+    return {
+      el: el, refill: fill,
+      show: function (f) { el.hidden = f !== 'all' && f !== el.dataset.row; filter = f; fill(); }
+    };
+  });
   $$('[data-filter]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var f = b.dataset.filter;
       $$('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      $$('#portfolio .work').forEach(function (w) {
-        var show = f === 'all' ? w.dataset.all === '1' : w.dataset.cat === f;
-        w.classList.toggle('hidden', !show);
-      });
+      rows.forEach(function (r) { r.show(b.dataset.filter); });
     });
   });
+  if (motion) {
+    var label = function () { motion.textContent = userPaused ? 'Start movement' : 'Pause movement'; motion.setAttribute('aria-pressed', userPaused); };
+    motion.addEventListener('click', function () { userPaused = !userPaused; label(); });
+    label();
+  }
+  var lastWidth = innerWidth;
+  addEventListener('resize', function () { if (innerWidth !== lastWidth) { lastWidth = innerWidth; rows.forEach(function (r) { r.refill(); }); } });
 
   // pricing tabs
   var tabs = $$('[role=tab]');
@@ -64,12 +135,12 @@
 
   // lightbox
   var box = $('#lightbox');
-  $$('.zoom').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var im = $('img', b);
-      $('img', box).src = im.src; $('img', box).alt = im.alt; $('p', box).textContent = im.alt;
-      box.showModal();
-    });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.zoom');
+    if (!b) return;
+    var im = $('img', b);
+    $('img', box).src = im.src; $('img', box).alt = im.alt; $('p', box).textContent = im.alt;
+    box.showModal();
   });
   $('.close', box).addEventListener('click', function () { box.close(); });
   box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
@@ -117,7 +188,7 @@
   }
 
   // cover tilt and shine
-  if (matchMedia('(pointer: fine)').matches) $$('.work .zoom').forEach(function (b) {
+  if (matchMedia('(pointer: fine)').matches) $$('.grid .work .zoom').forEach(function (b) {
     b.addEventListener('pointermove', function (e) {
       var r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       b.style.transform = 'perspective(800px) rotateY(' + (x - .5) * 12 + 'deg) rotateX(' + (.5 - y) * 10 + 'deg) translateY(-6px)';
