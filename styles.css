@@ -389,3 +389,7 @@ h2{line-height:1.16;padding-bottom:.08em;width:fit-content;max-width:100%;backgr
 @media(min-width:561px) and (max-width:1020px){.hero-title{font-size:9.2vw}}
 .mark{width:66px;height:66px}
 @media(max-width:560px){.mark{width:58px;height:58px}}
+/* phones: the cover stack must span the full width so it sits in the middle */
+@media(max-width:560px){.hero-grid>.hero-copy,.hero-grid>.fan{align-self:stretch}.fan{width:100%}}
+@media(max-width:374px),(max-width:400px) and (min-resolution:1.5dppx){.hero .cta{flex-wrap:nowrap;gap:.6rem}.hero .cta .btn{padding-left:.9rem;padding-right:.9rem;white-space:nowrap;font-size:.9rem}}
+@media(max-width:340px){.fan{scale:.9}}
